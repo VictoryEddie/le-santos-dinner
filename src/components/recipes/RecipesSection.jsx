@@ -3,7 +3,7 @@ import FoodCard from "./FoodCard";
 
 const RECIPES_PER_PAGE = 15;
 
-function RecipesSection({ recipes, isLoading, errorMessage }) {
+function RecipesSection({ recipes, isLoading, errorMessage, onSearch }) {
   const [currentPage, setCurrentPage] = useState(1);
 
   const hasRecipes = recipes.length > 0;
@@ -106,7 +106,7 @@ function RecipesSection({ recipes, isLoading, errorMessage }) {
           <>
             <div className="recipes-grid">
               {visibleRecipes.map((recipe) => (
-                <FoodCard key={recipe.id} recipe={recipe} />
+                <FoodCard key={recipe.id} recipe={recipe} onSearch={onSearch} />
               ))}
             </div>
 

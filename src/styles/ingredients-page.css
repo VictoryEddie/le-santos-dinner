@@ -43,7 +43,7 @@
 }
 
 .ingredients-title {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: 'Playfair Display', serif;
   font-size: clamp(2.9rem, 6vw, 5rem);
   line-height: 1.02;
   margin-bottom: 1rem;
@@ -152,7 +152,7 @@
 }
 
 .panel-title {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: 'Playfair Display', serif;
   font-size: 2rem;
   font-weight: 400;
   color: var(--text-color);
@@ -278,7 +278,7 @@
 }
 
 .ingredients-state-title {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: 'Playfair Display', serif;
   font-size: clamp(2rem, 4vw, 3rem);
   color: var(--text-color);
   font-weight: 400;

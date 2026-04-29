@@ -33,9 +33,14 @@ function FoodPage({ searchQuery, onSearch }) {
   const { recipes, isLoading, errorMessage } = useRecipes(RECIPE_LIMIT);
 
   // Filter recipes based on the search query
-  const filteredRecipes = recipes.filter((recipe) =>
-    recipe.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredRecipes = recipes.filter((recipe) => {
+    const query = searchQuery.toLowerCase();
+    const nameMatch = recipe.name?.toLowerCase().includes(query);
+    const tagsMatch = recipe.tags?.some(tag => tag.toLowerCase().includes(query));
+    const cuisineMatch = recipe.cuisine?.toLowerCase().includes(query);
+    const categoryMatch = recipe.category?.toLowerCase().includes(query);
+    return nameMatch || tagsMatch || cuisineMatch || categoryMatch;
+  });
 
   useEffect(() => {
     // Move to the next slide every few seconds to keep the hero lively.
@@ -58,6 +63,7 @@ function FoodPage({ searchQuery, onSearch }) {
         recipes={filteredRecipes}
         isLoading={isLoading}
         errorMessage={errorMessage}
+        onSearch={onSearch}
       />
     </>
   );

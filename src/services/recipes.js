@@ -6,12 +6,18 @@ const DEFAULT_PREP_TIME = "Chef's prep";
 const DEFAULT_COOK_TIME = "Table-side finish";
 const DEFAULT_TOTAL_TIME = "Kitchen timing";
 
-function getRecipePath(recipeId) {
+function getRecipePath(recipeId, recipeName) {
+  // Use recipe name if available (more reliable for lookup)
+  if (recipeName) {
+    return `#/recipes/${encodeURIComponent(recipeName)}`;
+  }
   return `#/recipes/${recipeId}`;
 }
 
 function normalizeText(text) {
-  return String(text ?? "").replace(/\s+/g, " ").trim();
+  return String(text ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function parseInstructions(instructions) {
@@ -36,18 +42,50 @@ function parseInstructions(instructions) {
     .filter(Boolean);
 }
 
-function getRecipeDescription(instructions) {
-  const [firstStep] = parseInstructions(instructions);
-
-  if (!firstStep) {
-    return DEFAULT_DESCRIPTION;
+function getRecipeDescription(meal) {
+  const cuisine = meal.strArea || "";
+  const category = meal.strCategory || "";
+  
+  const rawIngredients = [];
+  for (let index = 1; index <= 2; index += 1) {
+    const ing = normalizeText(meal[`strIngredient${index}`]);
+    if (ing) rawIngredients.push(ing.toLowerCase());
   }
 
-  if (firstStep.length <= 150) {
-    return firstStep;
+  let desc = "A ";
+  
+  const lowerCategory = category.toLowerCase();
+  if (lowerCategory.includes("dessert")) {
+    desc += "delightful ";
+  } else if (lowerCategory.includes("seafood")) {
+    desc += "fresh ";
+  } else if (lowerCategory.includes("vegetarian") || lowerCategory.includes("vegan")) {
+    desc += "wholesome ";
+  } else if (lowerCategory.includes("beef") || lowerCategory.includes("pork") || lowerCategory.includes("lamb") || lowerCategory.includes("chicken")) {
+    desc += "hearty ";
+  } else {
+    desc += "classic ";
   }
 
-  return `${firstStep.slice(0, 147).trimEnd()}...`;
+  if (cuisine && cuisine.toLowerCase() !== "unknown") {
+    desc += cuisine + " ";
+  }
+
+  if (category) {
+    desc += category + " dish ";
+  } else {
+    desc += "dish ";
+  }
+
+  if (rawIngredients.length === 2) {
+    desc += `prepared with ${rawIngredients[0]} and ${rawIngredients[1]}.`;
+  } else if (rawIngredients.length === 1) {
+    desc += `featuring ${rawIngredients[0]}.`;
+  } else {
+    desc += `full of flavor.`;
+  }
+
+  return desc;
 }
 
 function parseTags(tags) {
@@ -120,10 +158,10 @@ function mapMealToCardData(meal) {
   return {
     id: Number(meal.idMeal),
     name: meal.strMeal,
-    description: getRecipeDescription(meal.strInstructions),
+    description: getRecipeDescription(meal),
     // Appending /preview to the URL returns a 100x100 thumbnail.
     image: baseImage || "",
-    detailsPath: getRecipePath(meal.idMeal),
+    detailsPath: getRecipePath(meal.idMeal, meal.strMeal),
     cuisine: meal.strArea || "Chef's table",
     category: meal.strCategory || "Featured plate",
     ingredientCount: ingredients.length,
@@ -140,7 +178,7 @@ function mapMealToDetailData(meal) {
   return {
     id: Number(meal.idMeal),
     name: meal.strMeal,
-    description: getRecipeDescription(meal.strInstructions),
+    description: getRecipeDescription(meal),
     image: meal.strMealThumb ?? "",
     prepTime: getDurationLabel(prepTimeMinutes, DEFAULT_PREP_TIME),
     cookTime: getDurationLabel(cookTimeMinutes, DEFAULT_COOK_TIME),
@@ -160,7 +198,9 @@ async function fetchMealsByLetter(letter, signal) {
   });
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch recipes for letter ${letter}: ${response.status}`);
+    throw new Error(
+      `Failed to fetch recipes for letter ${letter}: ${response.status}`,
+    );
   }
 
   const data = await response.json();
@@ -171,7 +211,10 @@ function interleaveMealBuckets(mealBuckets, limit) {
   const buckets = mealBuckets.map((bucket) => [...bucket]);
   const selectedMeals = [];
 
-  while (selectedMeals.length < limit && buckets.some((bucket) => bucket.length > 0)) {
+  while (
+    selectedMeals.length < limit &&
+    buckets.some((bucket) => bucket.length > 0)
+  ) {
     buckets.forEach((bucket) => {
       if (selectedMeals.length >= limit || bucket.length === 0) {
         return;
@@ -186,11 +229,12 @@ function interleaveMealBuckets(mealBuckets, limit) {
 
 export async function fetchRecipes({ limit = 8, signal } = {}) {
   const results = await Promise.allSettled(
-    DISCOVERY_LETTERS.map((letter) => fetchMealsByLetter(letter, signal))
+    DISCOVERY_LETTERS.map((letter) => fetchMealsByLetter(letter, signal)),
   );
 
   const abortResult = results.find(
-    (result) => result.status === "rejected" && result.reason?.name === "AbortError"
+    (result) =>
+      result.status === "rejected" && result.reason?.name === "AbortError",
   );
 
   if (abortResult) {
@@ -209,21 +253,58 @@ export async function fetchRecipes({ limit = 8, signal } = {}) {
   return interleaveMealBuckets(mealBuckets, limit).map(mapMealToCardData);
 }
 
-export async function fetchRecipeById(recipeId, { signal } = {}) {
-  const response = await fetch(`${RECIPES_API_URL}/lookup.php?i=${recipeId}`, {
-    signal,
-  });
+export async function fetchRecipeById(recipeNameOrId, { signal } = {}) {
+  // If it's a recipe name (string with non-digits), search by name
+  // Otherwise, use the ID
+  const isName = typeof recipeNameOrId === "string" && !/^\d+$/.test(recipeNameOrId);
+  const endpoint = isName
+    ? `${RECIPES_API_URL}/search.php?s=${encodeURIComponent(recipeNameOrId)}`
+    : `${RECIPES_API_URL}/lookup.php?i=${recipeNameOrId}`;
 
-  if (!response.ok) {
-    throw new Error(`Failed to fetch recipe ${recipeId}: ${response.status}`);
+  let attempts = 0;
+  const maxAttempts = 3;
+  const delayBetweenAttempts = 1000; // 1 second
+
+  while (attempts < maxAttempts) {
+    try {
+      const response = await fetch(endpoint, { signal });
+
+      if (!response.ok) {
+        if (response.status === 500 && attempts < maxAttempts - 1) {
+          // Retry on server errors
+          attempts += 1;
+          await new Promise((resolve) =>
+            setTimeout(resolve, delayBetweenAttempts),
+          );
+          continue;
+        }
+        throw new Error(
+          `Failed to fetch recipe: ${response.status}`,
+        );
+      }
+
+      const data = await response.json();
+      const [meal] = Array.isArray(data.meals) ? data.meals : [];
+
+      if (!meal) {
+        throw new Error(`Recipe not found.`);
+      }
+
+      return mapMealToDetailData(meal);
+    } catch (error) {
+      if (error.name === "AbortError") {
+        throw error;
+      }
+
+      if (attempts < maxAttempts - 1) {
+        attempts += 1;
+        await new Promise((resolve) =>
+          setTimeout(resolve, delayBetweenAttempts),
+        );
+        continue;
+      }
+
+      throw error;
+    }
   }
-
-  const data = await response.json();
-  const [meal] = Array.isArray(data.meals) ? data.meals : [];
-
-  if (!meal) {
-    throw new Error(`Recipe ${recipeId} was not found.`);
-  }
-
-  return mapMealToDetailData(meal);
 }

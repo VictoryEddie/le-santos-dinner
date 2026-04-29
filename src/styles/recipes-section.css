@@ -36,7 +36,7 @@
 
 .section-title {
   text-align: left;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: 'Playfair Display', serif;
   font-size: 2.4rem;
   margin-bottom: 0;
   color: var(--text-color);
@@ -143,7 +143,7 @@
 }
 
 .recipes-state-title {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: 'Playfair Display', serif;
   font-size: clamp(2rem, 4vw, 3rem);
   color: var(--text-color);
   font-weight: 400;
@@ -175,7 +175,7 @@
 }
 
 .recipes-empty {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: 'Playfair Display', serif;
   font-size: 1.5rem;
   color: var(--text-color);
   margin-bottom: 0.5rem;

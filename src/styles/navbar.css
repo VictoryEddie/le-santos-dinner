@@ -29,7 +29,7 @@
 /* The restaurant name / logo text */
 .navbar > .logo {
   text-decoration: none;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: 'Playfair Display', serif;
   font-size: 1.8rem;
   font-weight: 400;
   letter-spacing: 0.04em;

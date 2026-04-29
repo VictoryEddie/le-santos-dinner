@@ -8,8 +8,8 @@ function buildRecipeChips(recipe) {
   return [recipe.cuisine, recipe.category, ...recipe.tags.slice(0, 3)].filter(Boolean);
 }
 
-function IngredientsPage({ recipeId, searchQuery, onSearch }) {
-  const { recipe, isLoading, errorMessage } = useRecipeDetails(recipeId);
+function IngredientsPage({ recipeName, searchQuery, onSearch }) {
+  const { recipe, isLoading, errorMessage } = useRecipeDetails(recipeName);
 
   if (isLoading) {
     return (

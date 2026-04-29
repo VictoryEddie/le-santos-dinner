@@ -9,26 +9,18 @@ function getMetaItems(recipe) {
     metaItems.push(recipe.category);
   }
 
-  if (recipe.ingredientCount) {
-    metaItems.push(`${recipe.ingredientCount} ingredients`);
-  }
-
-  if (recipe.stepCount) {
-    metaItems.push(`${recipe.stepCount} steps`);
-  }
-
-  if (recipe.time) {
-    metaItems.push(recipe.time);
-  }
-
-  if (recipe.servings) {
-    metaItems.push(`Serves ${recipe.servings}`);
+  if (recipe.tags) {
+    recipe.tags.slice(0, 2).forEach(tag => {
+      if (tag !== recipe.cuisine && tag !== recipe.category && !metaItems.includes(tag)) {
+        metaItems.push(tag);
+      }
+    });
   }
 
   return metaItems.slice(0, 4);
 }
 
-function FoodCard({ recipe, isLoading }) {
+function FoodCard({ recipe, isLoading, onSearch }) {
   if (isLoading) {
     return (
       <div className="food-card is-loading" aria-busy="true">
@@ -62,9 +54,25 @@ function FoodCard({ recipe, isLoading }) {
 
         {metaItems.length > 0 && (
           <div className="food-meta" aria-label={`Details for ${name}`}>
-            {metaItems.map((item) => (
-              <span key={item}>{item}</span>
-            ))}
+            {metaItems.map((item) => {
+              if (onSearch) {
+                return (
+                  <span 
+                    key={item} 
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSearch(item);
+                    }}
+                    style={{ cursor: 'pointer' }}
+                    role="button"
+                    tabIndex={0}
+                  >
+                    {item}
+                  </span>
+                );
+              }
+              return <span key={item}>{item}</span>;
+            })}
           </div>
         )}
 

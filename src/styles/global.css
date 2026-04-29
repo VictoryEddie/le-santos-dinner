@@ -28,7 +28,7 @@ body {
    throughout all the other CSS files with var(--name).
    Changing a value here updates it everywhere at once. */
 :root {
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Inter', sans-serif;
   --bg-color: #f3efe7;
   --surface-color: #fffdf8;
   --text-color: #1b1b18;

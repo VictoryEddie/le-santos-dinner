@@ -44,7 +44,7 @@
 /* --- Loading Text --- */
 .food-card-loading p {
   color: #263440;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: 'Playfair Display', serif;
   font-size: 1.15rem;
 }
 

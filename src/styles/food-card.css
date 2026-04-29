@@ -49,7 +49,7 @@
 }
 
 .food-card-content h3 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: 'Playfair Display', serif;
   font-size: 1.5rem;
   margin-bottom: 0.65rem;
   color: var(--text-color);

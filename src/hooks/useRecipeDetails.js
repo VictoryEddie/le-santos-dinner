@@ -3,7 +3,7 @@ import { fetchRecipeById } from "../services/recipes";
 
 const DEFAULT_ERROR_MESSAGE = "We couldn't load that recipe right now.";
 
-export function useRecipeDetails(recipeId) {
+export function useRecipeDetails(recipeNameOrId) {
   const [recipe, setRecipe] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -16,7 +16,7 @@ export function useRecipeDetails(recipeId) {
       setErrorMessage("");
 
       try {
-        const nextRecipe = await fetchRecipeById(recipeId, {
+        const nextRecipe = await fetchRecipeById(recipeNameOrId, {
           signal: controller.signal,
         });
 
@@ -47,7 +47,7 @@ export function useRecipeDetails(recipeId) {
     loadRecipeDetails();
 
     return () => controller.abort();
-  }, [recipeId]);
+  }, [recipeNameOrId]);
 
   return { recipe, isLoading, errorMessage };
 }

@@ -3,12 +3,13 @@ import FoodPage from "./pages/FoodPage";
 import IngredientsPage from "./pages/IngredientsPage";
 
 function getCurrentRoute(hash = window.location.hash) {
-  const recipeMatch = hash.match(/^#\/recipes\/(\d+)$/);
+  // Match recipe name in URL (could be encoded)
+  const recipeMatch = hash.match(/^#\/recipes\/(.+)$/);
 
   if (recipeMatch) {
     return {
       type: "recipe",
-      recipeId: Number(recipeMatch[1]),
+      recipeName: decodeURIComponent(recipeMatch[1]),
     };
   }
 
@@ -40,7 +41,7 @@ function App() {
   if (route.type === "recipe") {
     return (
       <IngredientsPage
-        recipeId={route.recipeId}
+        recipeName={route.recipeName}
         searchQuery={searchQuery}
         onSearch={handleSearch}
       />
