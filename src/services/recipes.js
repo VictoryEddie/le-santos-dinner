@@ -1,5 +1,8 @@
 const RECIPES_API_URL = "https://www.themealdb.com/api/json/v1/1";
-const DISCOVERY_LETTERS = ["b", "c", "m", "p", "s", "t"];
+const DISCOVERY_LETTERS = [
+  "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", 
+  "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"
+];
 const DEFAULT_DESCRIPTION =
   "A plated house special with comforting flavors and a calm dining-room finish.";
 const DEFAULT_PREP_TIME = "Chef's prep";

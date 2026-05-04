@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import FoodCard from "./FoodCard";
+import PotLoader from "./PotLoader";
 
 const RECIPES_PER_PAGE = 15;
 
@@ -90,13 +91,7 @@ function RecipesSection({ recipes, isLoading, errorMessage, onSearch }) {
 
         {errorMessage && <p className="recipes-error">{errorMessage}</p>}
 
-        {isLoading && (
-          <div className="recipes-grid">
-            {Array.from({ length: RECIPES_PER_PAGE }, (_, index) => (
-              <FoodCard key={`skeleton-${index}`} isLoading />
-            ))}
-          </div>
-        )}
+        {isLoading && <PotLoader />}
 
         {!isLoading && !errorMessage && !hasRecipes && (
           <p className="recipes-empty">No recipes are available right now.</p>

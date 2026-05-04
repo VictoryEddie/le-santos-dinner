@@ -1,9 +1,6 @@
-/**
- * This section holds the main heading on the left
- * and the slideshow on the right.
- */
+
 const HERO_STATS = [
-  { value: "120+", label: "easy recipes" },
+  { value: "3000+", label: "easy recipes" },
   { value: "15 min", label: "quick ideas" },
   { value: "4.9/5", label: "home rating" },
 ];
@@ -16,7 +13,7 @@ function HeroSection({ galleryImages, activeSlide, onDotClick }) {
           <h1>
             A <span className="highlight">recipe</span> of happiness :)
           </h1>
-          <h2>Cook like a chef</h2>
+          <h2>Cook like a pro chef</h2>
 
           <div className="button-group">
             <a className="btn btn-primary" href="#recipes">

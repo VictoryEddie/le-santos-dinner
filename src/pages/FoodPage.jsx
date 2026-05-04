@@ -14,7 +14,7 @@ import Navbar from "../components/layout/Navbar";
 import RecipesSection from "../components/recipes/RecipesSection";
 import { useRecipes } from "../hooks/useRecipes";
 
-const RECIPE_LIMIT = 900;
+const RECIPE_LIMIT = 4000;
 const SLIDE_CHANGE_DELAY_MS = 4500;
 const GALLERY_IMAGES = [
   Image1,
